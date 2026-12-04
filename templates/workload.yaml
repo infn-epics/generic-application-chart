@@ -267,7 +267,12 @@ containers:
       {{- end }}
       {{- range $envVar := .Values.env }}
       - name: {{ $envVar.name }}
+        {{- if $envVar.valueFrom }}
+        valueFrom:
+          {{- toYaml $envVar.valueFrom | nindent 10 }}
+        {{- else }}
         value: {{ $envVar.value | quote }}
+        {{- end }}
       {{- end }}
     {{- if .Values.exec }}
     command:
@@ -377,6 +382,9 @@ volumes:
     nfs:
       server: {{ .server }}
       path: {{ .path }}
+      {{- if .readOnly }}
+      readOnly: true
+      {{- end }}
       {{- if .opt }}
       mountOptions:
         {{- $opts := splitList " " (trimPrefix "-o " .opt) }}

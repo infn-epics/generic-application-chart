@@ -24,6 +24,22 @@ Secret format, creation script and rollout: [epik8s-platform docs/git-credential
 top-level repository, but they put the token in the clone URL and do not reach
 private submodules; `git_credentials_secret` does.
 
+## Secrets in the environment, read-only NFS
+
+An `env` entry takes either `value` or a Kubernetes `valueFrom`, so a token can
+come from a Secret instead of being written in the values:
+
+```yaml
+env:
+  - {name: ARGUS_URL, value: "https://argus.example.org"}
+  - name: ARGUS_TOKEN
+    valueFrom:
+      secretKeyRef: {name: argus-upload, key: token}
+```
+
+An `nfsMounts` entry with `readOnly: true` is mounted read-only. Without
+`valueFrom` or `readOnly`, the rendered manifests are unchanged.
+
 ## Getting started
 
 To make it easy for you to get started with GitLab, here's a list of recommended next steps.
